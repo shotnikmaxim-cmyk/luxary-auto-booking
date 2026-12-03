@@ -77,4 +77,3 @@ Compose запускает PostgreSQL и Redis, применяет Prisma migrat
 - Healthcheck: <https://luxedrive-api-production.up.railway.app/api/health>
 
 В Railway база использует отдельную схему PostgreSQL `luxedrive`, а refresh-сессии — префикс Redis `luxedrive:`. Секреты и пароль seed-менеджера хранятся в настройках окружения Railway и не добавляются в репозиторий. При деплое контейнер применяет миграции и seed перед запуском.
-

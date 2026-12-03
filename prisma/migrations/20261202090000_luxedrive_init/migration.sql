@@ -1,0 +1,14 @@
+CREATE TYPE "Role" AS ENUM ('CUSTOMER', 'FLEET_MANAGER');
+CREATE TYPE "VehicleClass" AS ENUM ('BUSINESS', 'PREMIUM', 'FIRST_CLASS', 'LUXURY_VAN');
+CREATE TYPE "BookingStatus" AS ENUM ('REQUESTED', 'CONFIRMED', 'CANCELLED', 'COMPLETED');
+CREATE TABLE "User" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "email" TEXT NOT NULL, "passwordHash" TEXT NOT NULL, "role" "Role" NOT NULL DEFAULT 'CUSTOMER', "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "User_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Car" ("id" TEXT NOT NULL, "make" TEXT NOT NULL, "model" TEXT NOT NULL, "year" INTEGER NOT NULL, "vehicleClass" "VehicleClass" NOT NULL, "city" TEXT NOT NULL, "description" TEXT NOT NULL, "passengerCapacity" INTEGER NOT NULL, "luggageCapacity" INTEGER NOT NULL, "hourlyRate" INTEGER NOT NULL, "available" BOOLEAN NOT NULL DEFAULT true, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, "managerId" TEXT NOT NULL, CONSTRAINT "Car_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Booking" ("id" TEXT NOT NULL, "status" "BookingStatus" NOT NULL DEFAULT 'REQUESTED', "startAt" TIMESTAMP(3) NOT NULL, "endAt" TIMESTAMP(3) NOT NULL, "pickupAddress" TEXT NOT NULL, "dropoffAddress" TEXT NOT NULL, "passengerCount" INTEGER NOT NULL, "hours" INTEGER NOT NULL, "totalPrice" INTEGER NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, "customerId" TEXT NOT NULL, "carId" TEXT NOT NULL, CONSTRAINT "Booking_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+CREATE INDEX "Car_vehicleClass_city_available_idx" ON "Car"("vehicleClass", "city", "available");
+CREATE INDEX "Car_managerId_idx" ON "Car"("managerId");
+CREATE INDEX "Booking_carId_startAt_endAt_status_idx" ON "Booking"("carId", "startAt", "endAt", "status");
+CREATE INDEX "Booking_customerId_status_idx" ON "Booking"("customerId", "status");
+ALTER TABLE "Car" ADD CONSTRAINT "Car_managerId_fkey" FOREIGN KEY ("managerId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Booking" ADD CONSTRAINT "Booking_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Booking" ADD CONSTRAINT "Booking_carId_fkey" FOREIGN KEY ("carId") REFERENCES "Car"("id") ON DELETE CASCADE ON UPDATE CASCADE;

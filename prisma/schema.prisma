@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  FLEET_MANAGER
+}
+
+enum VehicleClass {
+  BUSINESS
+  PREMIUM
+  FIRST_CLASS
+  LUXURY_VAN
+}
+
+enum BookingStatus {
+  REQUESTED
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(CUSTOMER)
+  createdAt    DateTime      @default(now())
+  managedCars  Car[]
+  bookings     Booking[]
+}
+
+model Car {
+  id                String       @id @default(uuid())
+  make              String
+  model             String
+  year              Int
+  vehicleClass      VehicleClass
+  city              String
+  description       String
+  passengerCapacity Int
+  luggageCapacity   Int
+  hourlyRate        Int
+  available         Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  managerId         String
+  manager           User         @relation(fields: [managerId], references: [id], onDelete: Cascade)
+  bookings          Booking[]
+
+  @@index([vehicleClass, city, available])
+  @@index([managerId])
+}
+
+model Booking {
+  id              String        @id @default(uuid())
+  status          BookingStatus @default(REQUESTED)
+  startAt         DateTime
+  endAt           DateTime
+  pickupAddress   String
+  dropoffAddress  String
+  passengerCount  Int
+  hours           Int
+  totalPrice      Int
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  customerId      String
+  carId           String
+  customer        User          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  car             Car           @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@index([carId, startAt, endAt, status])
+  @@index([customerId, status])
+}

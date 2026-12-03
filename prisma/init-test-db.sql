@@ -1,0 +1,1 @@
+CREATE DATABASE luxedrive_test OWNER CURRENT_USER;
